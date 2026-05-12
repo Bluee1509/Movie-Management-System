@@ -2,7 +2,7 @@ package com.example.movie.model;
 
 import jakarta.persistence.*;
 import java.util.List;
-
+//Test push thành công - 13/05/2026
 @Entity
 @Table(name ="movies")
 public class Movie {
