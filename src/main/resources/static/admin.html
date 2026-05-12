@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Quản Trị Phim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Để chuột vào hiện bàn tay trên toàn bộ card */
+        .movie-card {
+            cursor: pointer;
+            text-decoration: none; /* Bỏ gạch chân nếu có */
+            color: inherit; /* Giữ màu chữ không bị đổi sang màu xanh của link */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Link bao ngoài card */
+        .movie-item-link {
+            text-decoration: none;
+            color: inherit;
+            display: block; /* Quan trọng: để link chiếm hết diện tích */
+        }
+        :root {
+            --bg-body: #0a0a0a;
+            --bg-card: #161616;
+            --primary: #ff3366;
+            --border: #262626;
+            --text-main: #ffffff;
+            --text-sub: #9ca3af;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            padding: 40px 20px;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: #111111;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--text-main);
+            margin-bottom: 30px;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        /* Header Admin */
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .btn-logout {
+            background-color: transparent;
+            color: var(--text-sub);
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-logout:hover {
+            background-color: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        /* Form Nhập Liệu Tối */
+        .grid-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+            background: #1a1a1a;
+            color: white;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(255, 51, 102, 0.2);
+        }
+
+        /* Dropdown & Input Group */
+        .dropdown-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: #1a1a1a;
+            overflow: hidden;
+        }
+
+        .input-group input {
+            border: none !important;
+            flex: 1;
+            background: transparent !important;
+        }
+
+        .arrow-btn {
+            background: none;
+            border: none;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-size: 10px;
+            padding: 0 15px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .arrow-btn.open {
+            transform: rotate(90deg);
+            color: var(--primary);
+        }
+
+        /* Chọn tệp & Dấu x */
+        .file-wrapper {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 12px;
+            background: #1a1a1a;
+            min-height: 45px;
+            box-sizing: border-box;
+            gap: 10px;
+        }
+
+        .custom-file-label {
+            background: #262626;
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            color: var(--text-main);
+            flex-shrink: 0;
+        }
+
+        #fileNameDisplay {
+            font-size: 13px;
+            color: var(--text-sub);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-grow: 0;
+            max-width: 60%;
+        }
+
+        .clear-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0 5px;
+            display: none;
+            line-height: 1;
+        }
+
+        .btn-add {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+            padding: 16px;
+            font-size: 15px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-add:hover {
+            filter: brightness(1.1);
+            transform: translateY(-1px);
+        }
+
+        /* Tìm Kiếm */
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin: 40px 0 20px 0;
+            padding: 20px;
+            background: #1a1a1a;
+            border-radius: 50px;
+            align-items: center;
+            border: 1px solid var(--border);
+        }
+
+        .movie-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .movie-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .movie-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 10px 30px rgba(255, 51, 102, 0.2);
+        }
+
+        .movie-img-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 2/3;
+            overflow: hidden;
+        }
+
+        .movie-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+
+        .movie-card:hover .movie-img {
+            transform: scale(1.08);
+        }
+
+        /* Badge Code đè lên ảnh */
+        .badge-code {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            color: var(--primary);
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 4px;
+            border: 1px solid var(--primary);
+            z-index: 10;
+        }
+
+        .movie-info {
+            padding: 12px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .movie-title-link {
+            font-size: 15px;
+            font-weight: 600;
+            color: white;
+            text-decoration: none;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        .actor-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .actor-tag {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        /* Nút hành động Admin */
+        .movie-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: auto;
+            padding: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-action {
+            padding: 8px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+
+        .btn-edit {
+            background: #262626;
+            color: var(--warning);
+            border: 1px solid var(--border);
+        }
+
+        .btn-edit:hover {
+            background: var(--warning);
+            color: black;
+        }
+
+        .btn-delete {
+            background: #262626;
+            color: var(--danger);
+            border: 1px solid var(--border);
+        }
+
+        .btn-delete:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        /* Phân trang */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 40px;
+        }
+
+        .pagination button {
+            background: #1a1a1a;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .pagination button.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            font-weight: bold;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: 110%;
+            left: 0;
+            width: 100%;
+            background: #1a1a1a;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            z-index: 100;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .dropdown-content.show {
+            display: inline-flex;
+        }
+
+        .dropdown-item {
+            background: #262626;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--text-sub);
+        }
+
+        .dropdown-item:hover {
+            background: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="admin-header">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 36px; height: 36px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                A
+            </div>
+            <span style="font-weight: 600;">Admin</span>
+        </div>
+        <form action="/logout" method="POST" style="margin: 0;">
+            <button type="submit" class="btn-logout">🚪 Đăng xuất</button>
+        </form>
+    </div>
+
+    <h2>🎬 QUẢN TRỊ THƯ VIỆN PHIM</h2>
+
+    <div class="grid-form">
+        <div><label>Tên phim</label><input type="text" id="title" placeholder="Nhập tên phim"></div>
+        <div><label>Mã định danh (Code)</label><input type="text" id="code" placeholder="Ví dụ: BBM-01"></div>
+
+        <div class="dropdown-container">
+            <label>Diễn viên</label>
+            <div class="input-group">
+                <input type="text" id="actorName" placeholder="Chọn diễn viên..." autocomplete="off">
+                <button type="button" class="arrow-btn" id="arrowBtn" onclick="toggleDropdown()">▼</button>
+            </div>
+            <div id="actorDropdown" class="dropdown-content"></div>
+        </div>
+
+        <div><label>Link phim (URL)</label><input type="text" id="videoUrl" placeholder="Dán link xem phim"></div>
+
+        <div style="grid-column: span 2;">
+            <label>Ảnh bìa poster</label>
+            <div class="file-wrapper">
+                <input type="file" id="imageFile" style="display: none;">
+                <label for="imageFile" class="custom-file-label">Chọn tệp</label>
+                <span id="fileNameDisplay">Chưa có tệp nào được chọn</span>
+                <button type="button" id="clearFileBtn" class="clear-btn" onclick="clearFile()">&times;</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-add" id="submitBtn" onclick="handleFormSubmit()">+ Thêm Phim Mới</button>
+
+    <div class="search-box">
+        <div class="dropdown-container" style="flex: 1;">
+            <div class="input-group">
+                <input type="text" id="searchInput" placeholder="Tìm tên diễn viên hoặc mã phim..." autocomplete="off">
+                <button type="button" class="arrow-btn" id="searchArrowBtn" onclick="toggleSearchDropdown()">▼</button>
+            </div>
+            <div id="searchDropdown" class="dropdown-content"></div>
+        </div>
+        <button onclick="searchMovies()"
+                style="background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 30px; cursor: pointer; font-weight: 700;">
+            🔍 TÌM
+        </button>
+        <button onclick="loadMovies()"
+                style="background: #262626; border: none; padding: 12px; border-radius: 50%; cursor: pointer; margin-left: 10px;">
+            🔄
+        </button>
+    </div>
+
+    <div id="movieListContent" class="movie-list"></div>
+    <div id="pagination" class="pagination"></div>
+</div>
+
+<script>
+    const API_URL = "http://localhost:8080/api/movies";
+    let editingId = null;
+    let isImageDeleted = false;
+    let allMovies = [];
+    let currentPage = 0;
+    const pageSize = 12;
+
+    function toggleDropdown() {
+        document.getElementById('actorDropdown').classList.toggle('show');
+        document.getElementById('arrowBtn').classList.toggle('open');
+    }
+
+    function toggleSearchDropdown() {
+        document.getElementById('searchDropdown').classList.toggle('show');
+        document.getElementById('searchArrowBtn').classList.toggle('open');
+    }
+
+    window.onclick = function (e) {
+        if (!e.target.matches('#actorName') && !e.target.matches('#arrowBtn') && !e.target.matches('#searchInput') && !e.target.matches('#searchArrowBtn')) {
+            document.getElementById('actorDropdown').classList.remove('show');
+            document.getElementById('searchArrowBtn').classList.remove('open');
+            document.getElementById('searchDropdown').classList.remove('show');
+        }
+    }
+
+    document.getElementById('searchInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') searchMovies();
+    });
+
+    const imageInput = document.getElementById('imageFile');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const clearFileBtn = document.getElementById('clearFileBtn');
+
+    imageInput.addEventListener('change', function () {
+        if (this.files && this.files[0]) {
+            fileNameDisplay.innerText = this.files[0].name;
+            fileNameDisplay.style.color = 'white';
+            clearFileBtn.style.display = 'inline-block';
+            isImageDeleted = false;
+        }
+    });
+
+    function clearFile() {
+        imageInput.value = '';
+        isImageDeleted = true;
+        resetFileDisplay();
+    }
+
+    function resetFileDisplay() {
+        fileNameDisplay.innerText = "Chưa có tệp nào được chọn";
+        fileNameDisplay.style.color = '#94a3b8';
+        clearFileBtn.style.display = 'none';
+    }
+
+    async function loadActorSuggestions() {
+        try {
+            const res = await fetch(`${API_URL}/actors`);
+            const actors = await res.json();
+            const mainContainer = document.getElementById('actorDropdown');
+            const searchContainer = document.getElementById('searchDropdown');
+            mainContainer.innerHTML = '';
+            searchContainer.innerHTML = '';
+            actors.forEach(actor => {
+                const item = document.createElement('span');
+                item.className = 'dropdown-item';
+                item.innerText = actor.name;
+                item.onclick = () => {
+                    document.getElementById('actorName').value = document.getElementById('actorName').value ? document.getElementById('actorName').value + ", " + actor.name : actor.name;
+                    toggleDropdown();
+                };
+                mainContainer.appendChild(item.cloneNode(true));
+                const sItem = item.cloneNode(true);
+                sItem.onclick = () => {
+                    document.getElementById('searchInput').value = actor.name;
+                    toggleSearchDropdown();
+                    searchMovies();
+                };
+                searchContainer.appendChild(sItem);
+            });
+        } catch (err) {
+            console.log("Lỗi tải diễn viên");
+        }
+    }
+
+    async function loadMovies() {
+        try {
+            const res = await fetch(API_URL);
+            allMovies = await res.json();
+            allMovies.sort((a, b) => (a.title || "").localeCompare(b.title || "", 'vi'));
+            displayPage(0);
+        } catch (err) {
+            console.error("Lỗi tải phim", err);
+        }
+    }
+
+    function displayPage(page) {
+        currentPage = page;
+        const start = page * pageSize;
+        const end = start + pageSize;
+        renderList(allMovies.slice(start, end));
+        renderPagination();
+    }
+
+    function renderList(movies) {
+        const container = document.getElementById('movieListContent');
+        container.innerHTML = '';
+        const DEFAULT_IMG = "/default.png";
+
+        if (movies.length === 0) {
+            container.innerHTML = '<div style="grid-column: 1/-1; text-align:center; padding:40px; color:var(--text-sub);">Không có dữ liệu.</div>';
+            return;
+        }
+
+        movies.forEach(m => {
+            const imgPath = m.imageUrl ? `http://localhost:8080${m.imageUrl}` : DEFAULT_IMG;
+
+            // BAO TOÀN BỘ CARD TRONG THẺ <a>
+            container.innerHTML += `
+        <div class="movie-card-wrapper" style="position: relative;">
+            <a href="detail.html?id=${m.id}" target="_blank" class="movie-item-link">
+                <div class="movie-card">
+                    <div class="movie-img-box">
+                        <span class="badge-code">CODE: ${m.code}</span>
+                        <img src="${imgPath}" class="movie-img" onerror="this.src='${DEFAULT_IMG}'">
+                    </div>
+                    <div class="movie-info">
+                        <div class="movie-title-link" style="color: white; font-size: 15px; font-weight: 600;">${m.title}</div>
+                        <div class="actor-group">
+                            ${m.actors.map(a => `<span class="actor-tag">#${a.name}</span>`).join(" ")}
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <div class="movie-actions" style="position: relative; z-index: 20;">
+                <button class="btn-action btn-edit" onclick='event.preventDefault(); event.stopPropagation(); prepareEdit(${JSON.stringify(m)})'>✏️ SỬA</button>
+                <button class="btn-action btn-delete" onclick="event.preventDefault(); event.stopPropagation(); deleteMovie(${m.id})">🗑️ XÓA</button>
+            </div>
+        </div>`;
+        });
+    }
+
+    function renderPagination() {
+        const totalPages = Math.ceil(allMovies.length / pageSize);
+        const container = document.getElementById('pagination');
+        let html = '';
+        for (let i = 0; i < totalPages; i++) {
+            html += `<button class="${i === currentPage ? 'active' : ''}" onclick="displayPage(${i})">${i + 1}</button>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function prepareEdit(movie) {
+        editingId = movie.id;
+        isImageDeleted = false;
+        document.getElementById('title').value = movie.title;
+        document.getElementById('code').value = movie.code;
+        document.getElementById('videoUrl').value = movie.videoUrl || "";
+        document.getElementById('actorName').value = movie.actors.map(a => a.name).join(", ");
+        document.getElementById('submitBtn').innerText = "💾 LƯU THAY ĐỔI";
+        if (movie.imageUrl) {
+            fileNameDisplay.innerText = movie.imageUrl.split('/').pop();
+            fileNameDisplay.style.color = 'white';
+            clearFileBtn.style.display = 'inline-block';
+        } else {
+            resetFileDisplay();
+        }
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    async function handleFormSubmit() {
+        const t = document.getElementById('title').value.trim();
+        const c = document.getElementById('code').value.trim();
+        const a = document.getElementById('actorName').value.trim();
+        if (!t || !c || !a) return alert("Lỗi: Tên phim, Code, Diễn Viên không được để trống!!!!");
+        const formData = new FormData();
+        formData.append("title", t);
+        formData.append("code", c);
+        formData.append("videoUrl", document.getElementById('videoUrl').value.trim());
+        formData.append("isImageDeleted", isImageDeleted);
+        a.split(',').forEach(n => {
+            if (n.trim()) formData.append("actorNames", n.trim());
+        });
+        if (imageInput.files[0]) formData.append("image", imageInput.files[0]);
+        const res = await fetch(editingId ? `${API_URL}/${editingId}` : `${API_URL}/uploads`, {
+            method: editingId ? 'PUT' : 'POST', body: formData
+        });
+        if (res.ok) {
+            alert("Thành công!");
+            resetForm();
+            loadMovies();
+            loadActorSuggestions();
+        }
+    }
+
+    function resetForm() {
+        editingId = null;
+        isImageDeleted = false;
+        document.getElementById('title').value = "";
+        document.getElementById('code').value = "";
+        document.getElementById('videoUrl').value = "";
+        document.getElementById('actorName').value = "";
+        clearFile();
+        document.getElementById('submitBtn').innerText = "+ Thêm Phim Mới";
+    }
+
+    async function deleteMovie(id) {
+        if (confirm("Xóa phim này?")) {
+            await fetch(`${API_URL}/delete?id=${id}`, {method: 'DELETE'});
+            loadMovies();
+        }
+    }
+
+    async function searchMovies() {
+        const k = document.getElementById('searchInput').value;
+        const res = await fetch(`${API_URL}/search?keyword=${k}`);
+        allMovies = await res.json();
+        displayPage(0);
+    }
+
+    loadMovies();
+    loadActorSuggestions();
+</script>
+</body>
+</html>

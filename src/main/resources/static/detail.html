@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chi Tiết Phim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #4f46e5; --bg: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 40px auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); display: flex; gap: 30px; }
+        .movie-poster { width: 250px; height: 370px; object-fit: cover; border-radius: 12px; box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
+        .info { flex: 1; }
+        h1 { margin: 0 0 10px 0; color: #1e293b; font-size: 28px; }
+        .code-badge { background: #e2e8f0; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-size: 14px; }
+        .actors { margin: 20px 0; }
+        .actor-tag { display: inline-block; background: #eef2ff; color: var(--primary); padding: 5px 12px; border-radius: 20px; margin-right: 8px; font-size: 14px; font-weight: 600; }
+        .btn-play { display: inline-block; margin-top: 25px; padding: 15px 35px; background: var(--primary); color: white; text-decoration: none; border-radius: 12px; font-weight: 700; transition: 0.3s; }
+        .btn-play:hover { background: #4338ca; transform: scale(1.05); }
+        .no-link { color: #94a3b8; font-style: italic; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="movie-detail">
+    <p>Đang tải thông tin phim...</p>
+</div>
+
+<script>
+    // 1. Lấy ID từ URL (ví dụ: detail.html?id=5)
+    const urlParams = new URLSearchParams(window.location.search);
+    const movieId = urlParams.get('id');
+
+    async function loadMovieDetail() {
+        if (!movieId) {
+            document.getElementById('movie-detail').innerHTML = "<h1>Không tìm thấy phim!</h1>";
+            return;
+        }
+
+        try {
+            const res = await fetch(`http://localhost:8080/api/movies/${movieId}`);
+            if (!res.ok) throw new Error();
+            const m = await res.json();
+
+            const DEFAULT_IMG = "/default.png";
+            const imgPath = m.imageUrl ? `http://localhost:8080${m.imageUrl}` : DEFAULT_IMG;
+
+            // 2. Hiển thị dữ liệu
+            document.getElementById('movie-detail').innerHTML = `
+                <img src="${imgPath}" class="movie-poster" onerror="this.src='${DEFAULT_IMG}'">
+                <div class="info">
+                    <span class="code-badge">${m.code}</span>
+                    <h1>${m.title}</h1>
+                    <div class="actors">
+                        <strong>Diễn viên:</strong><br><br>
+                        ${m.actors.map(a => `<span class="actor-tag">${a.name}</span>`).join("")}
+                    </div>
+                    ${m.videoUrl
+                ? `<a href="${m.videoUrl}" target="_blank" class="btn-play">▶ XEM PHIM NGAY</a>`
+                : `<p class="no-link">Phim này hiện chưa có link xem trực tuyến.</p>`}
+                    <br><br>
+                    <a href="index.html" style="color: #64748b; text-decoration: none; font-size: 14px;">← Quay lại danh sách</a>
+                </div>
+            `;
+        } catch (err) {
+            document.getElementById('movie-detail').innerHTML = "<h1>Lỗi khi tải dữ liệu phim!</h1>";
+        }
+    }
+
+    loadMovieDetail();
+</script>
+</body>
+</html>
