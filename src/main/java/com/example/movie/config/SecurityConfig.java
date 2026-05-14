@@ -51,11 +51,11 @@ public class SecurityConfig {
                         .deleteCookies("JSESSIONID")
                         .permitAll()
                 )
-                // 2. THÊM MỚI: Cấu hình Remember Me (Ghi nhớ đăng nhập)
+
                 .rememberMe(rm -> rm
-                        .key("uniqueAndSecretHienKey") // Chuỗi bí mật để mã hóa Token
-                        .tokenValiditySeconds(86400 * 30) // Ghi nhớ trong 30 ngày (1 tháng)
-                        .rememberMeParameter("remember-me") // Phải khớp với name="remember-me" trong HTML
+                        .key("uniqueAndSecretHienKey")
+                        .tokenValiditySeconds(86400 * 30)
+                        .rememberMeParameter("remember-me")
                 );
 
         return http.build();

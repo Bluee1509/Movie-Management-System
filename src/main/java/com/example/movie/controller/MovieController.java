@@ -120,9 +120,7 @@ public class MovieController {
             movie.setActors(actors);
         }
 
-        // --- XỬ LÝ ẢNH CHUYÊN SÂU ---
 
-        // Trường hợp 1: Có upload file mới (Sẽ ghi đè file cũ)
         if (file != null && !file.isEmpty()) {
             // Xóa file cũ nếu có
             if (movie.getImageUrl() != null) {
@@ -138,7 +136,6 @@ public class MovieController {
             Files.copy(file.getInputStream(), filepath);
             movie.setImageUrl("/uploads/" + filename);
         }
-        // Trường hợp 2: Không có file mới nhưng user ấn "x" xóa ảnh hiện tại
         else if (isImageDeleted) {
             if (movie.getImageUrl() != null) {
                 deletePhysicalFile(movie.getImageUrl());
@@ -151,10 +148,10 @@ public class MovieController {
         return ResponseEntity.ok(savedMovie);
     }
 
-    // Hàm hỗ trợ xóa file vật lý
+
     private void deletePhysicalFile(String imageUrl) {
         try {
-            // Loại bỏ dấu "/" ở đầu để trỏ đúng đường dẫn tương đối (uploads/...)
+
             Path path = Paths.get(imageUrl.substring(1));
             Files.deleteIfExists(path);
         } catch (Exception e) {

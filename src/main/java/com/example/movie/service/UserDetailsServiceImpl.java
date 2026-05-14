@@ -15,15 +15,15 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        // Tìm user trong DB bằng username (email)
+
         com.example.movie.model.User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Không tìm thấy người dùng: " + username));
 
-        // Trả về đối tượng User của Spring Security
+
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
-                .roles(user.getRole()) // role trong DB nên là "ADMIN" hoặc "USER"
+                .roles(user.getRole())
                 .build();
     }
 }

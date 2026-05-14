@@ -21,7 +21,7 @@ public class AuthController {
     private UserRepository userRepository;
 
     @Autowired
-    private BCryptPasswordEncoder passwordEncoder; // Thêm cái này để mã hóa
+    private BCryptPasswordEncoder passwordEncoder;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody User user) {
@@ -29,10 +29,10 @@ public class AuthController {
             return ResponseEntity.badRequest().body("Tên đăng nhập đã tồn tại!");
         }
 
-        // MÃ HÓA MẬT KHẨU TRƯỚC KHI LƯU
+
         user.setPassword(passwordEncoder.encode(user.getPassword()));
 
-        user.setRole("USER"); // Để ADMIN cho em dễ test các chức năng Sửa/Xóa
+        user.setRole("USER");
         userRepository.save(user);
         return ResponseEntity.ok(Map.of("message", "Đăng ký thành công!"));
     }
@@ -41,7 +41,7 @@ public class AuthController {
         if (principal == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Chưa đăng nhập");
         }
-        // Trả về một JSON có chứa username
+
         return ResponseEntity.ok(Map.of("username", principal.getName()));
     }
 
