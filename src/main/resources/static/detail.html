@@ -45,6 +45,7 @@
             width: 100%;
             height: 100%;
             display: none;
+            background: #000;
         }
 
         #iframePlayer {
@@ -61,8 +62,7 @@
             transform: translate(-50%, -50%);
             text-align: center;
             color: var(--primary);
-            z-index: 5;
-            display: none;
+            z-index: 10;
         }
 
         .content-layout {
@@ -111,12 +111,6 @@
             border-radius: 20px;
             margin-right: 8px;
             font-size: 13px;
-            transition: 0.3s;
-        }
-
-        .actor-tag:hover {
-            color: var(--primary);
-            background: #333;
         }
 
         .torrent-info {
@@ -127,6 +121,7 @@
             padding: 10px;
             background: #1a1a1a;
             border-radius: 8px;
+            border-left: 3px solid #10b981;
         }
 
         .back-link {
@@ -142,11 +137,11 @@
 
 <div class="container">
     <div class="video-section">
-        <div id="torrentLoader" class="torrent-loader">
+        <div id="torrentLoader" class="torrent-loader" style="display: none;">
             <div id="loaderText" style="font-size: 18px; font-weight: bold;">ĐANG KẾT NỐI TORRENT...</div>
-            <div style="font-size: 14px; margin-top: 5px; color: #666;">Cố gắng tìm kiếm người chia sẻ (Peers)</div>
+            <div id="speedHint" style="font-size: 14px; margin-top: 5px; color: #666;">Vui lòng đợi tìm Peers</div>
         </div>
-        <video id="mainPlayer" controls></video>
+        <video id="mainPlayer" controls playsinline></video>
         <iframe id="iframePlayer" allowfullscreen></iframe>
         <div id="noVideoMsg"
              style="display: none; align-items: center; justify-content: center; height: 100%; color: var(--text-sub);">
@@ -201,14 +196,15 @@
         const loader = document.getElementById('torrentLoader');
         const detailBox = document.getElementById('torrentDetails');
 
+        let isRendered = false;
+        let isRendering = false;
+
         if (url.startsWith('magnet:')) {
-            // 1. Danh sách Tracker mạnh nhất hiện tại (Ưu tiên các tracker ổn định)
             const trackers = [
                 'wss://tracker.openwebtorrent.com',
-                'wss://tracker.btorrent.xyz',
-                'wss://tracker.webtorrent.dev',
-                'udp://tracker.opentrackr.org:1337/announce',
-                'udp://tracker.openbittorrent.com:6969/announce'
+                'wss://tracker.files.fm:7073/announce',
+                'wss://spacetradersapi-chatbox.herokuapp.com:443/announce',
+                'wss://tracker.webtorrent.dev'
             ].map(t => `&tr=${encodeURIComponent(t)}`).join('');
 
             const fullUrl = url.includes('&tr=') ? url : url + trackers;
@@ -217,31 +213,95 @@
             videoPlayer.style.display = 'block';
 
             client.add(fullUrl, function (torrent) {
-                console.log('Đang kết nối Torrent Hash:', torrent.infoHash);
+                console.log('Kết nối Torrent:', torrent.infoHash);
+                console.log("DANH SÁCH FILE:");
 
-                // Hiện thông tin ngay lập tức để biết có bao nhiêu người đang seed
+                torrent.files.forEach(f => {
+                    console.log(f.name);
+                });
+
+                const file = torrent.files.find(f =>
+                    f.name.toLowerCase().endsWith('.mp4')
+                );
                 const updateUI = () => {
                     detailBox.style.display = 'block';
                     detailBox.innerHTML = `📡 <b>Peers:</b> ${torrent.numPeers} | <b>Tốc độ:</b> ${(torrent.downloadSpeed / 1024 / 1024).toFixed(2)} MB/s | <b>Tiến độ:</b> ${(torrent.progress * 100).toFixed(1)}%`;
-                };
 
-                // Cập nhật giao diện mỗi giây
+                    // Nếu đang tải nhanh mà chưa hiện hình thì ẩn loader cho thoáng
+                    if (torrent.downloadSpeed > 500000 && isRendered) {
+                        loader.style.display = 'none';
+                    }
+                };
                 const statusInterval = setInterval(updateUI, 1000);
 
-                const file = torrent.files.find(f => f.name.endsWith('.mp4') || f.name.endsWith('.mkv') || f.name.endsWith('.avi'));
+                // Hàm thực hiện vẽ video
+                const renderFile = () => {
 
-                if (file) {
-                    file.renderTo('#mainPlayer', {autoplay: true});
-                    // Khi bắt đầu có hình ảnh thì ẩn loader
-                    file.on('render', () => {
+                    if (isRendered || isRendering) return;
+
+                    isRendering = true;
+
+                    const file = torrent.files.find(f =>
+                        f.name.endsWith('.mp4') ||
+                        f.name.endsWith('.mkv') ||
+                        f.name.endsWith('.avi') ||
+                        f.name.endsWith('.m4v')
+                    );
+
+                    if (!file) {
+                        isRendering = false;
+                        return;
+                    }
+                    console.log(file.name)
+                    file.getBlobURL((err, url) => {
+
+                        isRendering = false;
+
+                        if (err) {
+                            console.error("Lỗi blob:", err);
+                            return;
+                        }
+
+                        videoPlayer.src = url;
+
+// Tắt autoplay
+                        videoPlayer.autoplay = false;
+
+// Bật âm thanh
+                        videoPlayer.muted = false;
+
+                        videoPlayer.volume = 1.0;
+
+// Hiện controls
+                        videoPlayer.controls = true;
+
+// Load video
+                        videoPlayer.load();
+
+                        isRendered = true;
+
                         loader.style.display = 'none';
-                    });
-                }
 
-                torrent.on('done', () => {
-                    console.log('Tải xong phim!');
-                    clearInterval(statusInterval);
+                        console.log("Video đã sẵn sàng!");
+
+                    });
+                };
+
+                // Kích hoạt render ngay khi bắt đầu có dữ liệu tải về
+                torrent.on('download', () => {
+
+                    if (torrent.progress > 0.02) {
+                        renderFile();
+                    }
+
                 });
+
+                // Dự phòng: Nếu sau 5s không tự render được thì ép render
+                setTimeout(() => {
+                    if (!isRendered) renderFile();
+                }, 5000);
+
+                torrent.on('done', () => clearInterval(statusInterval));
             });
 
         } else if (url.includes('youtube.com') || url.includes('youtu.be')) {
@@ -255,7 +315,7 @@
             videoPlayer.style.display = 'block';
             iframePlayer.style.display = 'none';
             loader.style.display = 'none';
-            videoPlayer.play().catch(() => console.log("User action required"));
+            videoPlayer.play().catch(() => console.log("Cần click để phát"));
         }
     }
 
