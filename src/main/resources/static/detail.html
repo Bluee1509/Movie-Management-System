@@ -4,65 +4,258 @@
     <meta charset="UTF-8">
     <title>Chi Tiết Phim</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/webtorrent@latest/webtorrent.min.js"></script>
     <style>
-        :root { --primary: #4f46e5; --bg: #f8fafc; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; padding: 20px; }
-        .container { max-width: 800px; margin: 40px auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); display: flex; gap: 30px; }
-        .movie-poster { width: 250px; height: 370px; object-fit: cover; border-radius: 12px; box-shadow: 0 8px 15px rgba(0,0,0,0.1); }
-        .info { flex: 1; }
-        h1 { margin: 0 0 10px 0; color: #1e293b; font-size: 28px; }
-        .code-badge { background: #e2e8f0; padding: 4px 10px; border-radius: 6px; font-family: monospace; font-size: 14px; }
-        .actors { margin: 20px 0; }
-        .actor-tag { display: inline-block; background: #eef2ff; color: var(--primary); padding: 5px 12px; border-radius: 20px; margin-right: 8px; font-size: 14px; font-weight: 600; }
-        .btn-play { display: inline-block; margin-top: 25px; padding: 15px 35px; background: var(--primary); color: white; text-decoration: none; border-radius: 12px; font-weight: 700; transition: 0.3s; }
-        .btn-play:hover { background: #4338ca; transform: scale(1.05); }
-        .no-link { color: #94a3b8; font-style: italic; margin-top: 20px; }
+        :root {
+            --primary: #ff3366;
+            --bg: #0a0a0a;
+            --card-bg: #161616;
+            --border: #262626;
+            --text-main: #ffffff;
+            --text-sub: #9ca3af;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .video-section {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        #mainPlayer {
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+
+        #iframePlayer {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: none;
+        }
+
+        .torrent-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: var(--primary);
+            z-index: 5;
+            display: none;
+        }
+
+        .content-layout {
+            display: flex;
+            gap: 30px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .movie-poster {
+            width: 220px;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .info {
+            flex: 1;
+        }
+
+        h1 {
+            margin: 10px 0;
+            color: var(--text-main);
+            font-size: 26px;
+        }
+
+        .code-badge {
+            color: var(--primary);
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .actors {
+            margin: 20px 0;
+        }
+
+        .actor-tag {
+            display: inline-block;
+            background: #262626;
+            color: var(--text-sub);
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-right: 8px;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+        .actor-tag:hover {
+            color: var(--primary);
+            background: #333;
+        }
+
+        .torrent-info {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #10b981;
+            display: none;
+            padding: 10px;
+            background: #1a1a1a;
+            border-radius: 8px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: 14px;
+        }
     </style>
 </head>
 <body>
 
-<div class="container" id="movie-detail">
-    <p>Đang tải thông tin phim...</p>
+<div class="container">
+    <div class="video-section">
+        <div id="torrentLoader" class="torrent-loader">
+            <div id="loaderText" style="font-size: 18px; font-weight: bold;">ĐANG KẾT NỐI TORRENT...</div>
+            <div style="font-size: 14px; margin-top: 5px; color: #666;">Cố gắng tìm kiếm người chia sẻ (Peers)</div>
+        </div>
+        <video id="mainPlayer" controls></video>
+        <iframe id="iframePlayer" allowfullscreen></iframe>
+        <div id="noVideoMsg"
+             style="display: none; align-items: center; justify-content: center; height: 100%; color: var(--text-sub);">
+            Phim này hiện chưa có nguồn phát trực tuyến.
+        </div>
+    </div>
+
+    <div class="content-layout" id="movie-detail">
+        <p>Đang tải thông tin phim...</p>
+    </div>
+    <a href="index.html" class="back-link">← Quay lại danh sách</a>
 </div>
 
 <script>
-    // 1. Lấy ID từ URL (ví dụ: detail.html?id=5)
     const urlParams = new URLSearchParams(window.location.search);
     const movieId = urlParams.get('id');
+    const client = new WebTorrent();
 
     async function loadMovieDetail() {
-        if (!movieId) {
-            document.getElementById('movie-detail').innerHTML = "<h1>Không tìm thấy phim!</h1>";
-            return;
-        }
-
+        if (!movieId) return;
         try {
             const res = await fetch(`http://localhost:8080/api/movies/${movieId}`);
-            if (!res.ok) throw new Error();
             const m = await res.json();
+            const imgPath = m.imageUrl ? `http://localhost:8080${m.imageUrl}` : "/default.png";
 
-            const DEFAULT_IMG = "/default.png";
-            const imgPath = m.imageUrl ? `http://localhost:8080${m.imageUrl}` : DEFAULT_IMG;
-
-            // 2. Hiển thị dữ liệu
             document.getElementById('movie-detail').innerHTML = `
-                <img src="${imgPath}" class="movie-poster" onerror="this.src='${DEFAULT_IMG}'">
+                <img src="${imgPath}" class="movie-poster" onerror="this.src='/default.png'">
                 <div class="info">
-                    <span class="code-badge">${m.code}</span>
+                    <span class="code-badge">CODE: ${m.code}</span>
                     <h1>${m.title}</h1>
                     <div class="actors">
-                        <strong>Diễn viên:</strong><br><br>
-                        ${m.actors.map(a => `<span class="actor-tag">${a.name}</span>`).join("")}
+                        <strong style="color: var(--text-sub)">Diễn viên:</strong><br><br>
+                        ${m.actors.map(a => `<span class="actor-tag">#${a.name}</span>`).join("")}
                     </div>
-                    ${m.videoUrl
-                ? `<a href="${m.videoUrl}" target="_blank" class="btn-play">▶ XEM PHIM NGAY</a>`
-                : `<p class="no-link">Phim này hiện chưa có link xem trực tuyến.</p>`}
-                    <br><br>
-                    <a href="index.html" style="color: #64748b; text-decoration: none; font-size: 14px;">← Quay lại danh sách</a>
+                    <div id="torrentDetails" class="torrent-info"></div>
                 </div>
             `;
+
+            if (m.videoUrl) {
+                handleAutoPlay(m.videoUrl);
+            } else {
+                document.getElementById('noVideoMsg').style.display = 'flex';
+            }
         } catch (err) {
-            document.getElementById('movie-detail').innerHTML = "<h1>Lỗi khi tải dữ liệu phim!</h1>";
+            console.error("Lỗi load phim", err);
+        }
+    }
+
+    function handleAutoPlay(url) {
+        const videoPlayer = document.getElementById('mainPlayer');
+        const iframePlayer = document.getElementById('iframePlayer');
+        const loader = document.getElementById('torrentLoader');
+        const detailBox = document.getElementById('torrentDetails');
+
+        if (url.startsWith('magnet:')) {
+            // 1. Danh sách Tracker mạnh nhất hiện tại (Ưu tiên các tracker ổn định)
+            const trackers = [
+                'wss://tracker.openwebtorrent.com',
+                'wss://tracker.btorrent.xyz',
+                'wss://tracker.webtorrent.dev',
+                'udp://tracker.opentrackr.org:1337/announce',
+                'udp://tracker.openbittorrent.com:6969/announce'
+            ].map(t => `&tr=${encodeURIComponent(t)}`).join('');
+
+            const fullUrl = url.includes('&tr=') ? url : url + trackers;
+
+            loader.style.display = 'block';
+            videoPlayer.style.display = 'block';
+
+            client.add(fullUrl, function (torrent) {
+                console.log('Đang kết nối Torrent Hash:', torrent.infoHash);
+
+                // Hiện thông tin ngay lập tức để biết có bao nhiêu người đang seed
+                const updateUI = () => {
+                    detailBox.style.display = 'block';
+                    detailBox.innerHTML = `📡 <b>Peers:</b> ${torrent.numPeers} | <b>Tốc độ:</b> ${(torrent.downloadSpeed / 1024 / 1024).toFixed(2)} MB/s | <b>Tiến độ:</b> ${(torrent.progress * 100).toFixed(1)}%`;
+                };
+
+                // Cập nhật giao diện mỗi giây
+                const statusInterval = setInterval(updateUI, 1000);
+
+                const file = torrent.files.find(f => f.name.endsWith('.mp4') || f.name.endsWith('.mkv') || f.name.endsWith('.avi'));
+
+                if (file) {
+                    file.renderTo('#mainPlayer', {autoplay: true});
+                    // Khi bắt đầu có hình ảnh thì ẩn loader
+                    file.on('render', () => {
+                        loader.style.display = 'none';
+                    });
+                }
+
+                torrent.on('done', () => {
+                    console.log('Tải xong phim!');
+                    clearInterval(statusInterval);
+                });
+            });
+
+        } else if (url.includes('youtube.com') || url.includes('youtu.be')) {
+            let videoId = url.includes('v=') ? url.split('v=')[1].split('&')[0] : url.split('/').pop();
+            iframePlayer.src = `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+            iframePlayer.style.display = 'block';
+            videoPlayer.style.display = 'none';
+            loader.style.display = 'none';
+        } else {
+            videoPlayer.src = url;
+            videoPlayer.style.display = 'block';
+            iframePlayer.style.display = 'none';
+            loader.style.display = 'none';
+            videoPlayer.play().catch(() => console.log("User action required"));
         }
     }
 

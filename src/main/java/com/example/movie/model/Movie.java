@@ -20,7 +20,7 @@ public class Movie {
 
     private String imageUrl;
 
-    @Column(name = "video_url")
+    @Column(name = "video_url", length = 2000)
     private String videoUrl; // Đã thêm thành công
 
     @ManyToMany
