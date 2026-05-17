@@ -20,7 +20,16 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers("/login.html", "/register.html", "/detail.html","/static/**", "/css/**", "/js/**", "/default.png").permitAll()
+                        .requestMatchers(
+                                "/login.html",
+                                "/register.html",
+                                "/detail.html",
+                                "/static/**",
+                                "/css/**",
+                                "/js/**",
+                                "/default.png",
+                                "/uploads/**"
+                        ).permitAll()
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/me").permitAll()
                         .requestMatchers("/admin.html").hasRole("ADMIN") // Chỉ ADMIN mới được mở file này
                         .requestMatchers("/index.html").hasAnyRole("USER", "ADMIN") // Cả hai đều xem được trang chủ
